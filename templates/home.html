@@ -1,34 +1,52 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
+{% block title %}Home — Disaster Response Platform{% endblock %}
 
 {% block content %}
-   <h1 class="text-2xl font-bold mb-6">City Overview</h1>
-   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="text-sm text-black">Active Alerts</div>
-            <div id="summary-alerts" class="text-3xl text-black font-bold">–</div>
-        </div>
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="text-sm text-black">Sensor Types Online</div>
-            <div id="summary-sensors" class="text-3xl text-black font-bold">–</div>
-        </div>
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="text-sm text-black">Active Events</div>
-            <div id="summary-events" class="text-3xl text-black font-bold">–</div>
-        </div>
-   </div>
+<h1 class="text-2xl font-bold mb-6">City Overview</h1>
+
+<div id="summary-cards" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-sm text-slate-500">Active Alerts</div>
+        <div id="card-alerts" class="text-3xl font-bold text-red-600">–</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-sm text-slate-500">Active Disaster Events</div>
+        <div id="card-events" class="text-3xl font-bold text-orange-600">–</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-sm text-slate-500">Sensors Reporting</div>
+        <div id="card-sensors" class="text-3xl font-bold text-blue-600">–</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-sm text-slate-500">Resources Available</div>
+        <div id="card-available" class="text-3xl font-bold text-green-600">–</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-sm text-slate-500">Resources Dispatched</div>
+        <div id="card-dispatched" class="text-3xl font-bold text-purple-600">–</div>
+    </div>
+</div>
+
+<div class="mt-8 bg-white rounded-xl shadow p-5">
+    <p class="text-slate-600">
+        Head to <a href="/monitoring" class="text-blue-600 underline">Monitoring</a> for live disaster-risk sensor charts,
+        or <a href="/response" class="text-blue-600 underline">Response</a> to see the map, simulate an event, and watch resources get dispatched.
+    </p>
+</div>
 {% endblock %}
 
 {% block scripts %}
-    <script>
-    async function loadSummary() {
-        const res = await fetch("/api/summary");
-        const data = await res.json();
-        document.getElementById("summary-alerts").textContent = data.active_alerts;
-        document.getElementById("summary-sensors").textContent = data.sensor_types_online;
-        document.getElementById("summary-events").textContent = data.active_events;
-    }
-    loadSummary();
-    setInterval(loadSummary, 5000);
-    </script>
+<script>
+async function loadSummary() {
+    const res = await fetch('/api/summary');
+    const data = await res.json();
+    document.getElementById('card-alerts').textContent = data.active_alerts;
+    document.getElementById('card-events').textContent = data.active_events;
+    document.getElementById('card-sensors').textContent = data.sensors_online;
+    document.getElementById('card-available').textContent = data.resources_available;
+    document.getElementById('card-dispatched').textContent = data.resources_dispatched;
+}
+loadSummary();
+setInterval(loadSummary, 5000);
+</script>
 {% endblock %}

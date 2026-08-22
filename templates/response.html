@@ -1,7 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Response{% endblock %}
+{% block title %}Response — Disaster Response Platform{% endblock %}
 
 {% block content %}
-<h1 class="text-2xl font-bold mb-6">Response</h1>
-<p class="text-gray-500">Member 3's map goes here.</p>
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">Response & Resource Dispatch</h1>
+    <button id="simulate-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold">
+        🚨 Simulate Disaster Event
+    </button>
+</div>
+
+<div class="bg-white rounded-xl shadow p-5">
+    <div id="map" style="height: 500px; border-radius: 0.75rem;"></div>
+</div>
+
+<div class="mt-6 bg-white rounded-xl shadow p-5">
+    <h2 class="font-semibold mb-3">Active Events</h2>
+    <ul id="event-list" class="divide-y"></ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/map_template.js') }}"></script>
+<script src="{{ url_for('static', filename='js/response.js') }}"></script>
 {% endblock %}

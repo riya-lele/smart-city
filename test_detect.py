@@ -5,11 +5,12 @@ Usage:
     python test_detect.py path/to/some_image.jpg
 
 Good for testing before your webcam/demo setup is ready — grab any
-street/traffic photo off Google, save it locally, and run this.
+disaster-site / crowd photo, save it locally, and run this. Also
+prints the stretch-goal population estimate (not wired into Flask).
 """
 
 import sys
-from detect import detect_objects, check_congestion_trigger
+from detect import detect_objects, estimate_affected_population
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -23,8 +24,5 @@ if __name__ == "__main__":
     detections = detect_objects(image_bytes)
     print("Detections:", detections)
 
-    triggered = check_congestion_trigger(detections)
-    if triggered is not None:
-        print(f"Congestion trigger WOULD fire — {triggered} cars detected (> 5)")
-    else:
-        print("No congestion trigger.")
+    estimate = estimate_affected_population(detections)
+    print("Affected-population estimate:", estimate)

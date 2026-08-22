@@ -1,0 +1,9 @@
+/* custom.css — any overrides beyond Tailwind */
+
+#alert-bell {
+    cursor: pointer;
+}
+
+.leaflet-popup-content {
+    font-size: 0.85rem;
+}

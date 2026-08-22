@@ -1,7 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Monitoring{% endblock %}
+{% block title %}Monitoring — Disaster Response Platform{% endblock %}
 
 {% block content %}
-<h1 class="text-2xl font-bold mb-6">Monitoring</h1>
-<p class="text-gray-500">Member 2's charts go here.</p>
+<h1 class="text-2xl font-bold mb-6">Disaster Risk Monitoring</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-semibold mb-2">🌊 Flood Risk (water level, cm)</h2>
+        <canvas id="chart-flood"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-semibold mb-2">🌡️ Heatwave Risk (°C)</h2>
+        <canvas id="chart-heatwave"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-semibold mb-2">🌍 Earthquake Risk (magnitude)</h2>
+        <canvas id="chart-earthquake"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-semibold mb-2">⛰️ Landslide Risk (index)</h2>
+        <canvas id="chart-landslide"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart_template.js') }}"></script>
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
 {% endblock %}
