@@ -1,13 +1,12 @@
 """
 detect.py — Member 4
-YOLOv8 detection logic. Isolated on purpose: no other module should have
-to import from here except detect_routes.py (the Flask route) and,
-later, data_simulator/event_sim.py (Member 3's congestion trigger).
+YOLOv8 detection logic. Isolated on purpose: detect_routes.py only
+needs detect_objects() for the Flask demo.
 
-Exact task from the plan doc:
-  "loads YOLOv8 nano model (ultralytics package), function that takes
-   an image/frame and returns detected objects as JSON
-   (e.g. [{"class": "car", "count": 4}])"
+Stretch goal (not wired into a route): estimate_affected_population()
+turns person + vehicle counts at a disaster site into a rough
+affected-population / severity estimate. Call it manually (e.g. from
+test_detect.py) if there is time before the demo.
 """
 
 from ultralytics import YOLO
@@ -19,8 +18,9 @@ from PIL import Image
 # 'yolov8n.pt' = nano model, smallest/fastest, good enough for a demo.
 model = YOLO("yolov8n.pt")
 
-# Threshold used later to decide "is this congestion?"
-CAR_COUNT_THRESHOLD = 5
+# Bands for the stretch-goal population estimate (not used by /api/detect).
+PERSON_COUNT_THRESHOLD = 3   # visible people in-frame suggesting a crowd
+CAR_COUNT_THRESHOLD = 5      # stranded vehicles as a proxy for more occupants
 
 
 def detect_objects(image_bytes):
@@ -49,17 +49,38 @@ def detect_objects(image_bytes):
     return detections
 
 
-def check_congestion_trigger(detections):
+def estimate_affected_population(detections):
     """
-    Looks at a detections list and decides whether it should fire a
-    traffic congestion event, per the doc:
-      "if > 5 cars detected → trigger congestion event"
+    Stretch goal — crowd / vehicle count at a disaster site.
 
-    Returns the car count if triggered, otherwise None.
-    Keeping this as a pure function (no DB writes) makes it easy to
-    unit test and easy for Member 3 to reuse from event_sim.py.
+    Uses YOLO detections (people + cars) as a rough proxy for how many
+    people may be affected in-frame. Does not write to the database and
+    is not registered on any Flask route; call it manually if time
+    permits before the demo.
+
+    Cars are counted as ~2 occupants each (stranded / in-scene vehicles).
+    Returns:
+        {
+            "person_count": int,
+            "car_count": int,
+            "estimated_population": int,
+            "severity": "low" | "medium" | "high",
+        }
     """
+    person_count = next((d["count"] for d in detections if d["class"] == "person"), 0)
     car_count = next((d["count"] for d in detections if d["class"] == "car"), 0)
-    if car_count > CAR_COUNT_THRESHOLD:
-        return car_count
-    return None
+    estimated_population = person_count + (car_count * 2)
+
+    if person_count >= 10 or estimated_population >= 20:
+        severity = "high"
+    elif person_count >= PERSON_COUNT_THRESHOLD or car_count > CAR_COUNT_THRESHOLD:
+        severity = "medium"
+    else:
+        severity = "low"
+
+    return {
+        "person_count": person_count,
+        "car_count": car_count,
+        "estimated_population": estimated_population,
+        "severity": severity,
+    }

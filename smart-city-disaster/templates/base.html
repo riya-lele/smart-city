@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Disaster Management & Decision Support{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <nav class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-8">
+            <span class="font-bold text-lg">🌊 Disaster Response Platform</span>
+            <a href="/" class="hover:text-blue-300">Home</a>
+            <a href="/monitoring" class="hover:text-blue-300">Monitoring</a>
+            <a href="/response" class="hover:text-blue-300">Response</a>
+        </div>
+
+        <div class="relative">
+            <button id="alert-bell" class="relative text-2xl">
+                🔔
+                <span id="alert-badge" class="hidden absolute -top-2 -right-2 bg-red-600 text-xs rounded-full px-1.5 py-0.5">0</span>
+            </button>
+            <div id="alert-dropdown" class="hidden absolute right-0 mt-2 w-96 bg-white text-slate-800 rounded-lg shadow-xl max-h-96 overflow-y-auto z-50">
+                <div class="p-3 font-semibold border-b">Recent Alerts</div>
+                <ul id="alert-list" class="divide-y"></ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="p-6 max-w-7xl mx-auto">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
